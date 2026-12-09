@@ -4,12 +4,24 @@
 
 #include "BattleEngine.h"
 
-BattleEngine::BattleEngine() : enemy("MICHAEL MCTHROW", 360, 100, 20, 12)
+//BattleEngine::BattleEngine() : enemy("MICHAEL MCTHROW", 360, 100, 20, 12)
+//{
+//    team.push_back(new Teammate("ESRA", 120, 60, 22, 12, "Placeholder Skill", 10));
+//    team.push_back(new Teammate("ARTHUR", 140, 40, 25, 14, "Placeholder Skill", 10));
+//    team.push_back(new Teammate("MEAGHAN", 105, 55, 19, 10, "Placeholder Skill", 10));
+//    team.push_back(new Teammate("TONY", 130, 75, 16, 18, "Placeholder Skill", 15));
+//}
+
+BattleEngine::BattleEngine(std::string enemy_name, int enemy_hp, int enemy_energy, int enemy_atk, int enemy_def, 
+    std::string teammate_name_1, int teammate_hp_1, int teammate_energy_1, int teammate_atk_1, int teammate_def_1, std::string teammate_skill_1, int skill_cost_1, 
+    std::string teammate_name_2, int teammate_hp_2, int teammate_energy_2, int teammate_atk_2, int teammate_def_2, std::string teammate_skill_2, int skill_cost_2, 
+    std::string teammate_name_3, int teammate_hp_3, int teammate_energy_3, int teammate_atk_3, int teammate_def_3, std::string teammate_skill_3, int skill_cost_3, 
+    std::string teammate_name_4, int teammate_hp_4, int teammate_energy_4, int teammate_atk_4, int teammate_def_4, std::string teammate_skill_4, int skill_cost_4) : enemy(enemy_name, enemy_hp, enemy_energy, enemy_atk, enemy_def)
 {
-    team.push_back(new Teammate("ESRA", 120, 60, 22, 12, "Placeholder Skill", 10));
-    team.push_back(new Teammate("ARTHUR", 140, 40, 25, 14, "Placeholder Skill", 10));
-    team.push_back(new Teammate("MEAGHAN", 105, 55, 19, 10, "Placeholder Skill", 10));
-    team.push_back(new Teammate("TONY", 130, 75, 16, 18, "Placeholder Skill", 15));
+    team.push_back(new Teammate(teammate_name_1, teammate_hp_1, teammate_energy_1, teammate_atk_1, teammate_def_1, teammate_skill_1, skill_cost_1));
+    team.push_back(new Teammate(teammate_name_2, teammate_hp_2, teammate_energy_2, teammate_atk_2, teammate_def_2, teammate_skill_2, skill_cost_2));
+    team.push_back(new Teammate(teammate_name_3, teammate_hp_3, teammate_energy_3, teammate_atk_3, teammate_def_3, teammate_skill_3, skill_cost_3));
+    team.push_back(new Teammate(teammate_name_4, teammate_hp_4, teammate_energy_4, teammate_atk_4, teammate_def_4, teammate_skill_4, skill_cost_4));
 }
 
 BattleEngine::~BattleEngine()
