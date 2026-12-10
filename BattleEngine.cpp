@@ -4,24 +4,12 @@
 
 #include "BattleEngine.h"
 
-//BattleEngine::BattleEngine() : enemy("MICHAEL MCTHROW", 360, 100, 20, 12)
-//{
-//    team.push_back(new Teammate("ESRA", 120, 60, 22, 12, "Placeholder Skill", 10));
-//    team.push_back(new Teammate("ARTHUR", 140, 40, 25, 14, "Placeholder Skill", 10));
-//    team.push_back(new Teammate("MEAGHAN", 105, 55, 19, 10, "Placeholder Skill", 10));
-//    team.push_back(new Teammate("TONY", 130, 75, 16, 18, "Placeholder Skill", 15));
-//}
-
-BattleEngine::BattleEngine(std::string enemy_name, int enemy_hp, int enemy_energy, int enemy_atk, int enemy_def, 
-    std::string teammate_name_1, int teammate_hp_1, int teammate_energy_1, int teammate_atk_1, int teammate_def_1, std::string teammate_skill_1, int skill_cost_1, 
-    std::string teammate_name_2, int teammate_hp_2, int teammate_energy_2, int teammate_atk_2, int teammate_def_2, std::string teammate_skill_2, int skill_cost_2, 
-    std::string teammate_name_3, int teammate_hp_3, int teammate_energy_3, int teammate_atk_3, int teammate_def_3, std::string teammate_skill_3, int skill_cost_3, 
-    std::string teammate_name_4, int teammate_hp_4, int teammate_energy_4, int teammate_atk_4, int teammate_def_4, std::string teammate_skill_4, int skill_cost_4) : enemy(enemy_name, enemy_hp, enemy_energy, enemy_atk, enemy_def)
+BattleEngine::BattleEngine(Enemy enemyin, std::vector<Teammate*> teamin) :  enemy(enemyin)
 {
-    team.push_back(new Teammate(teammate_name_1, teammate_hp_1, teammate_energy_1, teammate_atk_1, teammate_def_1, teammate_skill_1, skill_cost_1));
-    team.push_back(new Teammate(teammate_name_2, teammate_hp_2, teammate_energy_2, teammate_atk_2, teammate_def_2, teammate_skill_2, skill_cost_2));
-    team.push_back(new Teammate(teammate_name_3, teammate_hp_3, teammate_energy_3, teammate_atk_3, teammate_def_3, teammate_skill_3, skill_cost_3));
-    team.push_back(new Teammate(teammate_name_4, teammate_hp_4, teammate_energy_4, teammate_atk_4, teammate_def_4, teammate_skill_4, skill_cost_4));
+    for (Teammate* mate : teamin)
+    {
+        team.push_back(mate);
+    }
 }
 
 BattleEngine::~BattleEngine()
@@ -66,6 +54,7 @@ void BattleEngine::perform_attack(Combatant& attacker, Combatant& target)
     if ((std::rand() % 100 + 1) > hit_chance)
     {
         std::cout << attacker.get_name() << "'s attack missed!" << std::endl;
+        return;
     }
 
     int base_damage = std::max(1, (attacker.get_effective_attack() * 2) - target.get_effective_defense());
@@ -89,7 +78,7 @@ void BattleEngine::perform_attack(Combatant& attacker, Combatant& target)
 
 // This is very basic and not super expandable but I didn't want to go through the process of making a Skill class and building out the process of choosing multiple skills yet
 // Also need the ability to choose who to target
-void BattleEngine::execute_skill(Teammate& actor)
+void BattleEngine::execute_skill(Teammate& actor, Combatant& recipient)
 {
     if (!actor.use_energy(actor.get_skill_cost()))
     {
@@ -102,34 +91,23 @@ void BattleEngine::execute_skill(Teammate& actor)
     if (name == "ESRA")
     {
         std::cout << "something something sad" << std::endl;
-        enemy.set_emotion(Emotion::Sad);
+        recipient.set_emotion(Emotion::Sad);
     }
     else if (name == "ARTHUR")
     {
         std::cout << "something something happy" << std::endl;
-        actor.set_emotion(Emotion::Happy);
+        recipient.set_emotion(Emotion::Happy);
     }
     else if (name == "MEAGHAN")
     {
         std::cout << "something something angry" << std::endl;
-        enemy.set_emotion(Emotion::Angry);
+        recipient.set_emotion(Emotion::Angry);
     }
     else if (name == "TONY")
     {
-        Teammate* lowest_ally = nullptr;
-        for (Teammate* mate : team)
+        if (recipient.is_alive())
         {
-            if (mate->is_alive())
-            {
-                if (!lowest_ally || mate->get_health() < lowest_ally->get_health())
-                {
-                    lowest_ally = mate;
-                }
-            }
-        }
-        if (lowest_ally)
-        {
-            lowest_ally->heal(55, 0);
+            recipient.heal(55, 0);
             std::cout << "something something healing" << std::endl;
         }
     }
@@ -176,7 +154,27 @@ void BattleEngine::run_battle()
             }
             if (choice == 2)
             {
-                execute_skill(*mate);
+                std::cout << "Select a target:" << std::endl;
+                std::cout << "1. " << enemy.get_name() << std::endl;
+                for (int i = 0; i < team.size(); i++)
+                {
+                    std::cout << i + 2 << ". " << team[i]->get_name() << std::endl;
+                }
+                int receive;
+                if (!(std::cin >> receive))
+                {
+                    std::cin.clear();
+                    std::cin.ignore(10000, '\n');
+                    receive = 1;
+                }
+                if (receive > 1 && receive < team.size() + 2)
+                {
+                    execute_skill(*mate, *team[receive-2]);
+                }
+                else
+                {
+                    execute_skill(*mate, enemy);
+                }
             }
             else if (choice == 3)
             {
