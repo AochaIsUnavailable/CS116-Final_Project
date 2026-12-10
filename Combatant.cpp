@@ -1,4 +1,5 @@
 #include <iostream>
+#include <array>
 #include <algorithm>
 
 #include "Combatant.h"
@@ -38,11 +39,14 @@ bool Combatant::is_alive() const
 // Anger raises Attack stat by 1/3
 int Combatant::get_effective_attack() const
 {
+    array<int, 2> allAttacks = weapon.getAttack();
+    int healthAttack = allAttacks.at(0);
+
     if (emotion == Emotion::Angry)
     {
-        return static_cast<int>(attack * 1.3);
+        return static_cast<int>(healthAttack * 1.3);
     }
-    return attack;
+    return healthAttack;
 }
 
 // Sadness raises defense by 1/4, Anger lowers defense by 1/3
@@ -120,4 +124,10 @@ int Teammate::get_skill_cost() const
     return skill_cost;
 }
 
-Enemy::Enemy(std::string n, int hp, int en, int atk, int def) : Combatant(n, hp, en, atk, def) {}
+std::array<int, 2> get_attack() const 
+{
+    return weapon.getAttack();
+}
+
+Enemy::Enemy(std::string n, int hp, int en, int atk, int def) : Combatant(n, hp, en, atk, def) {} 
+{}

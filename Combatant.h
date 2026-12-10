@@ -2,7 +2,10 @@
 #define COMBATANT_H
 
 #include <string>
+#include <array> 
+
 #include "Emotion.h"
+#include "Weapon.h"
 
 // Party members and opponents will both be derived classes.
 class Combatant
@@ -19,7 +22,7 @@ protected:
 
 public:
     Combatant(std::string n, int hp, int en, int atk, int def);
-    virtual ~Combatant() = default;
+    virtual ~Combatant() = default; // we dont need this bc we arent defining copy constructor or copy assignment
 
     // Getters
     std::string get_name() const;
@@ -51,12 +54,14 @@ class Teammate : public Combatant
 private:
     std::string skill_name;
     int skill_cost;
+    Weapon weapon;
 
 public:
     Teammate(std::string n, int hp, int en, int atk, int def, std::string sname, int scost);
 
     std::string get_skill_name() const;
     int get_skill_cost() const;
+    std::array<int, 2> get_attack() const; 
 };
 
 class Enemy : public Combatant
