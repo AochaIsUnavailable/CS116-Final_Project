@@ -3,6 +3,7 @@
 
 #include <string>
 #include "Emotion.h"
+#include "Skill.h"
 
 // Party members and opponents will both be derived classes.
 class Combatant
@@ -27,6 +28,7 @@ public:
     int get_max_health() const;
     int get_energy() const;
     int get_max_energy() const;
+    int get_raw_atk() const;
     Emotion get_emotion() const;
     bool is_alive() const;
 
@@ -41,6 +43,8 @@ public:
     bool use_energy(int cost);
     // Raw damage because it will be modified by attack & defense stats
     int receive_damage(int raw_damage);
+    // This is for specific skill stuff and nothing else
+    void modify_attack(int input);
 
     // Another pre-graphics function
     void print_status() const;
@@ -49,14 +53,12 @@ public:
 class Teammate : public Combatant
 {
 private:
-    std::string skill_name;
-    int skill_cost;
+    Skill skill;
 
 public:
-    Teammate(std::string n, int hp, int en, int atk, int def, std::string sname, int scost);
+    Teammate(std::string n, int hp, int en, int atk, int def, Skill s);
 
-    std::string get_skill_name() const;
-    int get_skill_cost() const;
+    Skill get_skill();
 };
 
 class Enemy : public Combatant
