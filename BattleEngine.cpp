@@ -76,41 +76,51 @@ void BattleEngine::perform_attack(Combatant& attacker, Combatant& target)
     int damage_dealt = target.receive_damage(final_damage);
 }
 
-// This is very basic and not super expandable but I didn't want to go through the process of making a Skill class and building out the process of choosing multiple skills yet
-// Also need the ability to choose who to target
 void BattleEngine::execute_skill(Teammate& actor, Combatant& recipient)
 {
-    if (!actor.use_energy(actor.get_skill_cost()))
+    if (!actor.use_energy(actor.get_skill().get_cost()))
     {
         std::cout << "Not enough ENERGY! Using basic attack instead." << std::endl;
         perform_attack(actor, enemy);
-        return;
     }
 
-    std::string name = actor.get_name();
-    if (name == "ESRA")
+    if (recipient.is_alive())
     {
-        std::cout << "something something sad" << std::endl;
-        recipient.set_emotion(Emotion::Sad);
-    }
-    else if (name == "ARTHUR")
-    {
-        std::cout << "something something happy" << std::endl;
-        recipient.set_emotion(Emotion::Happy);
-    }
-    else if (name == "MEAGHAN")
-    {
-        std::cout << "something something angry" << std::endl;
-        recipient.set_emotion(Emotion::Angry);
-    }
-    else if (name == "TONY")
-    {
-        if (recipient.is_alive())
+        // Usually only one of these will matter because either the healing or damage stat of the skill will be zero
+        if (actor.get_skill().get_healing() != 0)
         {
-            recipient.heal(55, 0);
+            recipient.heal(actor.get_skill().get_healing(), 0);
             std::cout << "something something healing" << std::endl;
         }
+        
+        if (actor.get_skill().get_damage() != 0)
+        {
+            // Temportarily modifying the actor's attack based on the skill damage (This was the best I could come up with)
+            int actor_attack = actor.get_raw_atk();
+            actor.modify_attack(actor_attack + actor.get_skill().get_damage());
+            // Execute an attack with modified damage
+            perform_attack(actor, enemy);
+            actor.modify_attack(actor_attack);
+        }
+
+        if (actor.get_skill().get_emotion() == Emotion::Sad)
+        {
+            std::cout << "something something sad" << std::endl;
+            recipient.set_emotion(Emotion::Sad);
+
+        }
+        else if (actor.get_skill().get_emotion() == Emotion::Happy)
+        {
+            std::cout << "something something happy" << std::endl;
+            recipient.set_emotion(Emotion::Happy);
+        }
+        else if (actor.get_skill().get_emotion() == Emotion::Angry)
+        {
+            std::cout << "something something angry" << std::endl;
+            recipient.set_emotion(Emotion::Angry);
+        }
     }
+
 }
 
 void BattleEngine::display_board() const
@@ -140,7 +150,7 @@ void BattleEngine::run_battle()
 
             std::cout << "What will " << mate->get_name() << " do?" << std::endl;
             std::cout << "1. Attack" << std::endl;
-            std::cout << "2. " << mate->get_skill_name() << " (" << mate->get_skill_cost() << " ENERGY)" << std::endl;
+            std::cout << "2. " << mate->get_skill().get_name() << " (" << mate->get_skill().get_cost() << " ENERGY)" << std::endl;
             // I don't know if it is worth the effort to have multiple snacks and such
             std::cout << "3. Eat Snack" << std::endl;
             std::cout << "> ";

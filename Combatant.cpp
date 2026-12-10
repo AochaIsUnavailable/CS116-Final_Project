@@ -26,6 +26,10 @@ int Combatant::get_max_energy() const
 {
     return energy;
 }
+int Combatant::get_raw_atk() const
+{
+    return attack;
+}
 Emotion Combatant::get_emotion() const
 {
     return emotion;
@@ -103,21 +107,21 @@ int Combatant::receive_damage(int raw_damage)
     }
 }
 
+void Combatant::modify_attack(int input)
+{
+    attack = input;
+}
+
 void Combatant::print_status() const
 {
     std::cout << name << " [" << emotion_to_string(emotion) << "] - " << "HEALTH: " << health << "/" << max_health << " | " << "ENERGY: " << energy << "/" << max_energy << std::endl;
 }
 
-Teammate::Teammate(std::string n, int hp, int en, int atk, int def, std::string sname, int scost) : Combatant(n, hp, en, atk, def), skill_name(sname), skill_cost(scost) {}
+Teammate::Teammate(std::string n, int hp, int en, int atk, int def, Skill s) : Combatant(n, hp, en, atk, def), skill(s) {}
 
-std::string Teammate::get_skill_name() const
+Skill Teammate::get_skill()
 {
-    return skill_name;
-}
-
-int Teammate::get_skill_cost() const
-{
-    return skill_cost;
+    return skill;
 }
 
 Enemy::Enemy(std::string n, int hp, int en, int atk, int def) : Combatant(n, hp, en, atk, def) {}
