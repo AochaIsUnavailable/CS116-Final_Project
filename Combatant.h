@@ -2,8 +2,10 @@
 #define COMBATANT_H
 
 #include <string>
+
 #include "Emotion.h"
 #include "Skill.h"
+#include "Weapon.h"
 
 // Party members and opponents will both be derived classes.
 class Combatant
@@ -33,7 +35,7 @@ public:
     bool is_alive() const;
 
     // These ones are a bit more complicated because numbers will be different based on stat changes and emotions
-    int get_effective_attack() const;
+    virtual int get_effective_attack() const;
     int get_effective_defense() const;
 
     // Setters
@@ -54,11 +56,13 @@ class Teammate : public Combatant
 {
 private:
     Skill skill;
+    Weapon weapon;
 
 public:
-    Teammate(std::string n, int hp, int en, int atk, int def, Skill s);
+    Teammate(std::string n, int hp, int en, int atk, int def, Weapon w, Skill s);
 
     Skill get_skill();
+    int get_effective_attack() const override;
 };
 
 class Enemy : public Combatant

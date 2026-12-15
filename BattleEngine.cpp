@@ -51,7 +51,7 @@ void BattleEngine::perform_attack(Combatant& attacker, Combatant& target)
 {
     int hit_chance = (attacker.get_emotion() == Emotion::Happy) ? 75 : 95;
     // Generate a number from 1 - 100. If it is greater than the hit chance then the attack misses.
-    if ((std::rand() % 100 + 1) > hit_chance)
+    if ((std::rand() % 100 + 1) > hit_chance || attacker.get_effective_attack() == 0)
     {
         std::cout << attacker.get_name() << "'s attack missed!" << std::endl;
         return;

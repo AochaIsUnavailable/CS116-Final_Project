@@ -117,11 +117,19 @@ void Combatant::print_status() const
     std::cout << name << " [" << emotion_to_string(emotion) << "] - " << "HEALTH: " << health << "/" << max_health << " | " << "ENERGY: " << energy << "/" << max_energy << std::endl;
 }
 
-Teammate::Teammate(std::string n, int hp, int en, int atk, int def, Skill s) : Combatant(n, hp, en, atk, def), skill(s) {}
+Teammate::Teammate(std::string n, int hp, int en, int atk, int def, Weapon w, Skill s) : Combatant(n, hp, en, atk, def), weapon(w), skill(s) {}
 
 Skill Teammate::get_skill()
 {
     return skill;
+}
+
+int Teammate::get_effective_attack() const {
+    if (emotion == Emotion::Angry)
+    {
+        return static_cast<int>(weapon.getAttack() * 1.3);
+    }
+    return weapon.getAttack();
 }
 
 Enemy::Enemy(std::string n, int hp, int en, int atk, int def) : Combatant(n, hp, en, atk, def) {}
