@@ -3,7 +3,15 @@
 
 #include "Combatant.h"
 
-Combatant::Combatant(std::string n, int hp, int en, int atk, int def) : name(n), health(hp), max_health(hp), energy(en), max_energy(en), attack(atk), defense(def), emotion(Emotion::Neutral) {}
+
+
+
+// Combatant
+
+Combatant::Combatant(std::string n, int hp, int en, int atk, int def) :
+    name(n), health(hp), max_health(hp), energy(en),
+    max_energy(en), attack(atk), defense(def),
+    emotion(Emotion::Neutral) {}
 
 // You will NEVER guess what these do
 std::string Combatant::get_name() const
@@ -66,7 +74,7 @@ int Combatant::get_effective_defense() const
 void Combatant::set_emotion(Emotion new_emotion)
 {
     emotion = new_emotion;
-    std::cout << name << " became " << emotion_to_string(emotion) << "!" << std::endl;
+    std::cout << name << " feels " << emotion_to_string(emotion) << "!" << std::endl;
 }
 
 void Combatant::heal(int health_amount, int energy_amount)
@@ -116,6 +124,10 @@ void Combatant::print_status() const
 {
     std::cout << name << " [" << emotion_to_string(emotion) << "] - " << "HEALTH: " << health << "/" << max_health << " | " << "ENERGY: " << energy << "/" << max_energy << std::endl;
 }
+
+
+
+// Teammate
 
 Teammate::Teammate(std::string n, int hp, int en, int atk, int def, Skill s) : Combatant(n, hp, en, atk, def), skill(s) {}
 
