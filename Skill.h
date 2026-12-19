@@ -16,6 +16,13 @@ private:
     int healing;
     Emotion emotion;
 public:
+    /**
+     * @param n skill name
+     * @param c skill energy cost
+     * @param d skill damage
+     * @param h skill healing
+     * @param e skill emotion modifier
+     */
     Skill(std::string n, int c, int d, int h, Emotion e);
     std::string get_name() const;
     int get_cost() const;

@@ -36,13 +36,29 @@ public:
     int get_effective_defense() const;
 
     // Setters
+    /**
+     * @param new_emotion emotion to set combatant
+     */
     void set_emotion(Emotion new_emotion);
+    /**
+     * @param heal_amount hp amount to heal recipient
+     * @param energy_amount energy amount to recover in recipient
+     */
     void heal(int health_amount, int energy_amount);
-    // This one is to check if the character can use an energy-costing skill, not for actually using up the energy
+    /**
+     * @param cost energy cost to subtract from combatant
+     * @return true if cost <= available energy, false if cost > available energy
+     */
     bool use_energy(int cost);
     // Raw damage because it will be modified by attack & defense stats
+    /**
+     * @param raw_damage the raw damage stat of combatant
+     * @return dealt damage after damage calculations
+     */
     int receive_damage(int raw_damage);
-    // This is for specific skill stuff and nothing else
+    /**
+     * @param input set combatant attack to input
+     */
     void modify_attack(int input);
 
     // Another pre-graphics function
@@ -52,19 +68,43 @@ public:
     virtual void perform_attack(Combatant& target);
 };
 
+
+
 class Teammate : public Combatant
 {
 private:
     Weapon weapon;
 
 public:
+    /**
+     * @param n name of the teammate
+     * @param hp hp of the teammate
+     * @param en energy of the teammate
+     * @param atk base attack damage of the teammate
+     * @param def base defense of the teammate
+     * @param s skill of the teammate
+     */
     Teammate(std::string n, int hp, int en, int atk, int def, Skill s);
+
+    /**
+     * @return skill of combatant
+     */
+    Skill get_skill();
 };
+
+
 
 class Enemy : public Combatant
 {
 public:
-    Enemy(std::string n, int hp, int en, int atk, int def, Skill s);
+    /**
+     * @param n enemy name
+     * @param hp enemy hp
+     * @param en enemy energy
+     * @param atk enemy atk
+     * @param def enemy def
+     */
+    Enemy(std::string n, int hp, int en, int atk, int def);
 };
 
 #endif

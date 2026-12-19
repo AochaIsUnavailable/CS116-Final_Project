@@ -2,7 +2,7 @@
 
 #include "Emotion.h"
 
-// Again, we might not need this after implementing graphics
+// Returns Emotion Type
 std::string emotion_to_string(Emotion e)
 {
     if (e == Emotion::Happy)
