@@ -8,6 +8,7 @@ private:
 	int attack = 0;
 	int hitRate = 0; // 0 to 100, 0 = no chance to hit, 100 = always hits
 public:
+	Weapon() : name("None"), attack(0), hitRate(0) {}
 	Weapon(std::string n, int a, int hR) :
 		name(n), attack(a), hitRate(hR) {
 	}

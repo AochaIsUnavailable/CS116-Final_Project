@@ -19,9 +19,11 @@ protected:
     int attack;
     int defense;
     Emotion emotion;
+    Weapon weapon;
+    Skill skill;
 
 public:
-    Combatant(std::string n, int hp, int en, int atk, int def);
+    Combatant(std::string cN, int hp, int en, int atk, int def, Skill s);
     virtual ~Combatant() = default;
 
     // Getters
@@ -49,26 +51,26 @@ public:
     void modify_attack(int input);
 
     // Another pre-graphics function
-    void print_status() const;
+    virtual void print_status() const;  
+
+    const Skill& get_skill() const;
+    virtual void execute_skill(Combatant& recipient);
+    virtual void perform_attack(Combatant& target);
 };
 
 class Teammate : public Combatant
 {
 private:
-    Skill skill;
     Weapon weapon;
 
 public:
-    Teammate(std::string n, int hp, int en, int atk, int def, Weapon w, Skill s);
-
-    Skill get_skill();
-    int get_effective_attack() const override;
+    Teammate(std::string n, int hp, int en, int atk, int def, Skill s);
 };
 
 class Enemy : public Combatant
 {
 public:
-    Enemy(std::string n, int hp, int en, int atk, int def);
+    Enemy(std::string n, int hp, int en, int atk, int def, Skill s);
 };
 
 #endif

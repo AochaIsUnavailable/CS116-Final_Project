@@ -2,8 +2,13 @@
 #include <algorithm>
 
 #include "Combatant.h"
+#include "Skill.h"
 
-Combatant::Combatant(std::string n, int hp, int en, int atk, int def) : name(n), health(hp), max_health(hp), energy(en), max_energy(en), attack(atk), defense(def), emotion(Emotion::Neutral) {}
+double get_emotion_multiplier(Emotion, Emotion);
+
+Combatant::Combatant(std::string n, int hp, int en, int atk, int def, Skill s)
+    : name(n), health(hp), max_health(hp), energy(en), max_energy(en), attack(atk), 
+    defense(def), emotion(Emotion::Neutral), weapon(n + "Weapon", atk, 85), skill(s) { }
 
 // You will NEVER guess what these do
 std::string Combatant::get_name() const
@@ -24,7 +29,7 @@ int Combatant::get_energy() const
 }
 int Combatant::get_max_energy() const
 {
-    return energy;
+    return max_energy;
 }
 int Combatant::get_raw_atk() const
 {
@@ -38,15 +43,18 @@ bool Combatant::is_alive() const
 {
     return health > 0;
 }
-
-// Anger raises Attack stat by 1/3
-int Combatant::get_effective_attack() const
+const Skill& Combatant::get_skill() const
 {
+    return skill;
+}
+
+//Anger raises attack stat by 1/3
+int Combatant::get_effective_attack() const {
     if (emotion == Emotion::Angry)
     {
-        return static_cast<int>(attack * 1.3);
+        return static_cast<int>(weapon.getAttack() * 1.3);
     }
-    return attack;
+    return weapon.getAttack();
 }
 
 // Sadness raises defense by 1/4, Anger lowers defense by 1/3
@@ -105,7 +113,83 @@ int Combatant::receive_damage(int raw_damage)
         std::cout << name << " took " << raw_damage << " damage!" << std::endl;
         return raw_damage;
     }
+} 
+
+void Combatant::perform_attack(Combatant& target)
+{
+    int hit_chance = (this->get_emotion() == Emotion::Happy) ? 75 : 95;
+    // Generate a number from 1 - 100. If it is greater than the hit chance then the attack misses.
+    if ((std::rand() % 100 + 1) > hit_chance || this->get_effective_attack() == 0)
+    {
+        std::cout << this->get_name() << "'s attack missed!" << std::endl;
+        return;
+    }
+
+    int base_damage = std::max(1, (this->get_effective_attack() * 2) - target.get_effective_defense());
+    double mult = get_emotion_multiplier(this->get_emotion(), target.get_emotion());
+    int final_damage = std::max(1, static_cast<int>(base_damage * mult));
+
+    // Crit chance is 10% unless happy, in which case it is 35% This makes up for the lowered base hit chance when happy
+    int crit_chance = (this->get_emotion() == Emotion::Happy) ? 35 : 10;
+    if ((std::rand() % 100 + 1) <= crit_chance)
+    {
+        final_damage = static_cast<int>(final_damage * 1.5);
+        std::cout << "RIGHT IN THE HEART! ";
+    }
+
+    if (mult > 1.0) std::cout << "(Emotional Advantage!) ";
+    if (mult < 1.0) std::cout << "(Emotional Disadvantage...)   ";
+
+    std::cout << this->get_name() << " attacks " << target.get_name() << "!" << std::endl;
+    int damage_dealt = target.receive_damage(final_damage);
+} 
+
+void Combatant::execute_skill(Combatant& recipient)
+{
+    Skill skill = this->get_skill();
+
+    if (!this->use_energy(skill.get_cost()))
+    {
+        throw std::runtime_error("Not enough energy");
+    }
+
+    if (recipient.is_alive())
+    {
+        if (skill.get_healing() != 0) 
+        {
+            recipient.heal(skill.get_healing(), 0); 
+            std::cout << "something something healing" << std::endl;
+        }
+
+        recipient.health -= skill.get_damage();
+
+        switch (skill.get_emotion()) {
+        case Emotion::Sad:
+            std::cout << "something something sad" << std::endl;
+        case Emotion::Happy:
+            std::cout <<"something something happy" << std::endl;
+        case Emotion::Angry:
+            std::cout << "something something angry" << std::endl;
+        }
+        recipient.set_emotion(skill.get_emotion());
+    }
+
 }
+
+// calculate emotion type advantage
+double get_emotion_multiplier(Emotion attacker, Emotion defender)
+{
+    if (attacker == Emotion::Neutral || defender == Emotion::Neutral || attacker == defender)
+    {
+        return 1.0;
+    }
+    if ((attacker == Emotion::Happy && defender == Emotion::Angry) || (attacker == Emotion::Angry && defender == Emotion::Sad) || (attacker == Emotion::Sad && defender == Emotion::Happy))
+    {
+        return 1.5;
+    }
+    return 0.8;
+}
+
 
 void Combatant::modify_attack(int input)
 {
@@ -117,19 +201,8 @@ void Combatant::print_status() const
     std::cout << name << " [" << emotion_to_string(emotion) << "] - " << "HEALTH: " << health << "/" << max_health << " | " << "ENERGY: " << energy << "/" << max_energy << std::endl;
 }
 
-Teammate::Teammate(std::string n, int hp, int en, int atk, int def, Weapon w, Skill s) : Combatant(n, hp, en, atk, def), weapon(w), skill(s) {}
+Teammate::Teammate(std::string n, int hp, int en, int atk, int def, Skill s) 
+    : Combatant(n, hp, en, atk, def, s) {}
 
-Skill Teammate::get_skill()
-{
-    return skill;
-}
 
-int Teammate::get_effective_attack() const {
-    if (emotion == Emotion::Angry)
-    {
-        return static_cast<int>(weapon.getAttack() * 1.3);
-    }
-    return weapon.getAttack();
-}
-
-Enemy::Enemy(std::string n, int hp, int en, int atk, int def) : Combatant(n, hp, en, atk, def) {}
+Enemy::Enemy(std::string n, int hp, int en, int atk, int def, Skill s) : Combatant(n, hp, en, atk, def, s) {}
