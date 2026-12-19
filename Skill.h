@@ -24,11 +24,11 @@ public:
      * @param e skill emotion modifier
      */
     Skill(std::string n, int c, int d, int h, Emotion e);
-    std::string get_name() const;
-    int get_cost() const;
-    int get_damage() const;
-    int get_healing() const;
-    Emotion get_emotion() const;
+    std::string get_name();
+    int get_cost();
+    int get_damage();
+    int get_healing();
+    Emotion get_emotion();    
 };
 
 #endif
