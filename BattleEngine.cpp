@@ -2,7 +2,11 @@
 #include <cstdlib>
 #include <algorithm>
 
-#include "BattleEngine.h"
+#include "BattleEngine.h" 
+
+// Calculation emotion type advantage
+double get_emotion_multiplier(Emotion, Emotion);
+void perform_attack(Combatant&, Combatant& );
 
 BattleEngine::BattleEngine(Enemy enemyin, std::vector<Teammate*> teamin) :  enemy(enemyin)
 {
@@ -19,120 +23,6 @@ BattleEngine::~BattleEngine()
         delete mate;
     }
     team.clear();
-}
-
-// Rock Paper Scisscors if it was good
-double BattleEngine::get_emotion_multiplier(Emotion attacker, Emotion defender) const
-{
-    if (attacker == Emotion::Neutral || defender == Emotion::Neutral || attacker == defender)
-    {
-        return 1.0;
-    }
-    if ((attacker == Emotion::Happy && defender == Emotion::Angry) || (attacker == Emotion::Angry && defender == Emotion::Sad) || (attacker == Emotion::Sad   && defender == Emotion::Happy)) 
-    {
-        return 1.5;
-    }
-    return 0.8;
-}
-
-bool BattleEngine::is_party_alive() const
-{
-    for (Teammate* mate : team)
-    {
-        if (mate->is_alive())
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-void BattleEngine::perform_attack(Combatant& attacker, Combatant& target)
-{
-    int hit_chance = (attacker.get_emotion() == Emotion::Happy) ? 75 : 95;
-    // Generate a number from 1 - 100. If it is greater than the hit chance then the attack misses.
-    if ((std::rand() % 100 + 1) > hit_chance || attacker.get_effective_attack() == 0)
-    {
-        std::cout << attacker.get_name() << "'s attack missed!" << std::endl;
-        return;
-    }
-
-    int base_damage = std::max(1, (attacker.get_effective_attack() * 2) - target.get_effective_defense());
-    double mult = get_emotion_multiplier(attacker.get_emotion(), target.get_emotion());
-    int final_damage = std::max(1, static_cast<int>(base_damage * mult));
-
-    // Crit chance is 10% unless happy, in which case it is 35% This makes up for the lowered base hit chance when happy
-    int crit_chance = (attacker.get_emotion() == Emotion::Happy) ? 35 : 10;
-    if ((std::rand() % 100 + 1) <= crit_chance)
-    {
-        final_damage = static_cast<int>(final_damage * 1.5);
-        std::cout << "RIGHT IN THE HEART! ";
-    }
-
-    if (mult > 1.0) std::cout << "(Emotional Advantage!) ";
-    if (mult < 1.0) std::cout << "(Emotional Disadvantage...)   ";
-
-    std::cout << attacker.get_name() << " attacks " << target.get_name() << "!" << std::endl;
-    int damage_dealt = target.receive_damage(final_damage);
-}
-
-void BattleEngine::execute_skill(Teammate& actor, Combatant& recipient)
-{
-    if (!actor.use_energy(actor.get_skill().get_cost()))
-    {
-        std::cout << "Not enough ENERGY! Using basic attack instead." << std::endl;
-        perform_attack(actor, enemy);
-    }
-
-    if (recipient.is_alive())
-    {
-        // Usually only one of these will matter because either the healing or damage stat of the skill will be zero
-        if (actor.get_skill().get_healing() != 0)
-        {
-            recipient.heal(actor.get_skill().get_healing(), 0);
-            std::cout << "something something healing" << std::endl;
-        }
-        
-        if (actor.get_skill().get_damage() != 0)
-        {
-            // Temportarily modifying the actor's attack based on the skill damage (This was the best I could come up with)
-            int actor_attack = actor.get_raw_atk();
-            actor.modify_attack(actor_attack + actor.get_skill().get_damage());
-            // Execute an attack with modified damage
-            perform_attack(actor, enemy);
-            actor.modify_attack(actor_attack);
-        }
-
-        if (actor.get_skill().get_emotion() == Emotion::Sad)
-        {
-            std::cout << "something something sad" << std::endl;
-            recipient.set_emotion(Emotion::Sad);
-
-        }
-        else if (actor.get_skill().get_emotion() == Emotion::Happy)
-        {
-            std::cout << "something something happy" << std::endl;
-            recipient.set_emotion(Emotion::Happy);
-        }
-        else if (actor.get_skill().get_emotion() == Emotion::Angry)
-        {
-            std::cout << "something something angry" << std::endl;
-            recipient.set_emotion(Emotion::Angry);
-        }
-    }
-
-}
-
-void BattleEngine::display_board() const
-{
-    std::cout << "\n============================================\n";
-    enemy.print_status();
-    std::cout << "--------------------------------------------\n";
-    for (Teammate* mate : team) 
-    {
-        mate->print_status();
-    }
-    std::cout << "============================================\n";
 }
 
 void BattleEngine::run_battle()
@@ -232,4 +122,119 @@ void BattleEngine::run_battle()
     {
         std::cout << std::endl << "VICTORY" << std::endl;
     }
+} 
+
+// helper functions below
+
+double get_emotion_multiplier(Emotion attacker, Emotion defender)
+{
+    if (attacker == Emotion::Neutral || defender == Emotion::Neutral || attacker == defender)
+    {
+        return 1.0;
+    }
+    if ((attacker == Emotion::Happy && defender == Emotion::Angry) || (attacker == Emotion::Angry && defender == Emotion::Sad) || (attacker == Emotion::Sad && defender == Emotion::Happy))
+    {
+        return 1.5;
+    }
+    return 0.8;
+}
+
+bool BattleEngine::is_party_alive() const
+{
+    for (Teammate* mate : team)
+    {
+        if (mate->is_alive())
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void perform_attack(Combatant& attacker, Combatant& target)
+{
+    int hit_chance = (attacker.get_emotion() == Emotion::Happy) ? 75 : 95;
+    // Generate a number from 1 - 100. If it is greater than the hit chance then the attack misses.
+    if ((std::rand() % 100 + 1) > hit_chance || attacker.get_effective_attack() == 0)
+    {
+        std::cout << attacker.get_name() << "'s attack missed!" << std::endl;
+        return;
+    }
+
+    int base_damage = std::max(1, (attacker.get_effective_attack() * 2) - target.get_effective_defense());
+    double mult = get_emotion_multiplier(attacker.get_emotion(), target.get_emotion());
+    int final_damage = std::max(1, static_cast<int>(base_damage * mult));
+
+    // Crit chance is 10% unless happy, in which case it is 35% This makes up for the lowered base hit chance when happy
+    int crit_chance = (attacker.get_emotion() == Emotion::Happy) ? 35 : 10;
+    if ((std::rand() % 100 + 1) <= crit_chance)
+    {
+        final_damage = static_cast<int>(final_damage * 1.5);
+        std::cout << "RIGHT IN THE HEART! ";
+    }
+
+    if (mult > 1.0) std::cout << "(Emotional Advantage!) ";
+    if (mult < 1.0) std::cout << "(Emotional Disadvantage...)   ";
+
+    std::cout << attacker.get_name() << " attacks " << target.get_name() << "!" << std::endl;
+    int damage_dealt = target.receive_damage(final_damage);
+}
+
+void BattleEngine::execute_skill(Teammate& actor, Combatant& recipient)
+{
+    if (!actor.use_energy(actor.get_skill().get_cost()))
+    {
+        std::cout << "Not enough ENERGY! Using basic attack instead." << std::endl;
+        perform_attack(actor, enemy);
+    }
+
+    if (recipient.is_alive())
+    {
+        // Usually only one of these will matter because either the healing or damage stat of the skill will be zero
+        if (actor.get_skill().get_healing() != 0)
+        {
+            recipient.heal(actor.get_skill().get_healing(), 0);
+            std::cout << "something something healing" << std::endl;
+        }
+
+        if (actor.get_skill().get_damage() != 0)
+        {
+            // Temportarily modifying the actor's attack based on the skill damage (This was the best I could come up with)
+            int actor_attack = actor.get_raw_atk();
+            actor.modify_attack(actor_attack + actor.get_skill().get_damage());
+            // Execute an attack with modified damage
+            perform_attack(actor, enemy);
+            actor.modify_attack(actor_attack);
+        }
+
+        if (actor.get_skill().get_emotion() == Emotion::Sad)
+        {
+            std::cout << "something something sad" << std::endl;
+            recipient.set_emotion(Emotion::Sad);
+
+        }
+        else if (actor.get_skill().get_emotion() == Emotion::Happy)
+        {
+            std::cout << "something something happy" << std::endl;
+            recipient.set_emotion(Emotion::Happy);
+        }
+        else if (actor.get_skill().get_emotion() == Emotion::Angry)
+        {
+            std::cout << "something something angry" << std::endl;
+            recipient.set_emotion(Emotion::Angry);
+        }
+    }
+
+}
+
+void BattleEngine::display_board() const 
+{
+    std::cout << "\n============================================\n";
+    enemy.print_status();
+    std::cout << "--------------------------------------------\n";
+    for (Teammate* mate : team)
+    {
+        mate->print_status();
+    }
+    std::cout << "============================================\n";
 }

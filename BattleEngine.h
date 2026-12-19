@@ -11,13 +11,9 @@ private:
     std::vector<Teammate*> team;
     Enemy enemy;
 
-    // Calculation emotion type advantage
-    double get_emotion_multiplier(Emotion attacker, Emotion defender) const;
-    bool is_party_alive() const;
-    void perform_attack(Combatant& attacker, Combatant& target);
-    void execute_skill(Teammate& actor, Combatant& recipient);
-    void display_board() const;
-    
+    bool is_party_alive() const; 
+    void display_board() const; 
+    void execute_skill(Teammate& actor, Combatant& recepient);
 
 public:
     BattleEngine(Enemy enemyin, std::vector<Teammate*> teamin);
