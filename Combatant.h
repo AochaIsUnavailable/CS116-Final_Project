@@ -16,7 +16,6 @@ protected:
     int max_health;
     int energy;
     int max_energy;
-    int attack;
     int defense;
     Emotion emotion;
     Weapon weapon;
@@ -28,13 +27,9 @@ public:
 
     // Getters
     std::string get_name() const;
-    int get_health() const;
-    int get_max_health() const;
-    int get_energy() const;
-    int get_max_energy() const;
-    int get_raw_atk() const;
     Emotion get_emotion() const;
     bool is_alive() const;
+    const Skill& get_skill() const;
 
     // These ones are a bit more complicated because numbers will be different based on stat changes and emotions
     virtual int get_effective_attack() const;
@@ -53,7 +48,6 @@ public:
     // Another pre-graphics function
     virtual void print_status() const;  
 
-    const Skill& get_skill() const;
     virtual void execute_skill(Combatant& recipient);
     virtual void perform_attack(Combatant& target);
 };
