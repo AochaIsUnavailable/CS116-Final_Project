@@ -12,7 +12,7 @@ int main()
     std::srand(std::time(nullptr));
 
     // Character Declarations
-    Enemy opponent = Enemy("MICHAEL MCTHROW", 670, 100, 60, 12);
+    Enemy opponent = Enemy("MICHAEL MCTHROW", 360, 100, 20, 12);
     std::vector<Teammate*> team;
     team.push_back(new Teammate("ESRA", 120, 60, 22, 12, Skill("Sad Skill", 10, 0, 0, Emotion::Sad)));
     team.push_back(new Teammate("ARTHUR", 140, 40, 25, 14, Skill("Happy Skill", 10, 0, 0, Emotion::Happy)));
